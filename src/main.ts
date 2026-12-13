@@ -1,10 +1,13 @@
+import 'crypto-lab-hidden-bit/experiments/style.css';
 import './style.css';
 import { renderHonestPanel } from './ui/honestPanel.js';
 import { renderWorkbench } from './ui/workbench.js';
 import { renderBudgetPanel } from './ui/budgetPanel.js';
 import { renderUniquePanel } from './ui/uniquePanel.js';
+import { mountSubvertedChallenge } from './student-challenge.js';
+import { readingSectionMarkup } from './reading.js';
 
-type PanelKey = 'honest' | 'swap' | 'iv' | 'bias' | 'budget' | 'unique';
+type PanelKey = 'honest' | 'swap' | 'iv' | 'bias' | 'budget' | 'unique' | 'challenge';
 
 const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   honest: renderHonestPanel,
@@ -13,6 +16,7 @@ const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   bias: (root) => renderWorkbench(root, 'bias'),
   budget: renderBudgetPanel,
   unique: renderUniquePanel,
+  challenge: (root) => { mountSubvertedChallenge(root); },
 };
 
 const rendered = new Set<PanelKey>();
@@ -62,3 +66,17 @@ function wireTabs(): void {
 
 wireTabs();
 selectTab('honest');
+
+const reading = document.getElementById('lecture-reading');
+if (reading) reading.innerHTML = readingSectionMarkup();
+
+const challengeHashes = new Set(['#challenge', '#student-adversary', '#attack-challenge']);
+function activateChallengeHash(): void {
+  const shared = location.hash.startsWith('#share=');
+  if (!shared && !challengeHashes.has(location.hash)) return;
+  selectTab('challenge');
+  if (!shared && location.hash !== '#challenge') history.replaceState(null, '', '#challenge');
+  requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView({ block: 'start' }));
+}
+window.addEventListener('hashchange', activateChallengeHash);
+activateChallengeHash();

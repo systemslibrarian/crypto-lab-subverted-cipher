@@ -1,0 +1,12 @@
+{
+  "message_utf8": "subverted cipher known plaintext",
+  "message_hex": "73756276657274656420636970686572206b6e6f776e20706c61696e74657874",
+  "user_key_hex": "000102030405060708090a0b0c0d0e0f",
+  "subversion_key_hex": "2b7e151628aed2a6abf7158809cf4f3c",
+  "honest_iv_hex": "00112233445566778899aabbccddeeff",
+  "subverted_iv_hex": "50fe67cc996d32b6da0937e99bafec60",
+  "honest_ciphertext_hex": "00112233445566778899aabbccddeeff1ab182ae0f097055bcedd4e900dca028fd13e952dd33a78888f6d79b357bb646",
+  "subverted_ciphertext_hex": "50fe67cc996d32b6da0937e99bafec60c6e7a3f2e79b8155d180d02c0d8b8621ba2015633c50f6d753f8b4b39265444c",
+  "honest_holder_plaintext_hex": "7857df2b1f5640781e681cc913a89f02ce94c3e272d268e4872658c22524b558",
+  "subverted_holder_plaintext_hex": "73756276657274656420636970686572206b6e6f776e20706c61696e74657874"
+}

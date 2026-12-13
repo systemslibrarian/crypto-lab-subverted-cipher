@@ -7,18 +7,32 @@
   --bg: #0d1117;
   --surface: #161b22;
   --surface-2: #1b2230;
+  --surface-3: #202938;
+  --bg-raised: var(--surface);
+  --panel: var(--surface);
+  --panel-alt: var(--surface-2);
   --border: #2b3440;
   --control-border: #626d7a;
   --text: #e6edf3;
+  --ink: var(--text);
   --text-dim: #b3bdc8; /* muted via lower lightness, never opacity */
   --accent: #a3c4bc; /* brand accent (catalog card) — also read by the shared header */
   --accent-ink: #0c1a16; /* text on an accent fill: 11.9:1 on sage */
   --accent-text: #a3c4bc; /* accent as text / links / borders on the page bg: 9.2:1 */
   --ok: #4ac26b;
+  --safe: var(--ok);
+  --ok-bg: #12301d;
+  --ok-ink: #d9ffe3;
   --ok-text: #7ee29a;
   --bad: #f85149;
+  --danger: var(--bad-text);
+  --alarm-bg: #3b1b1d;
+  --alarm-ink: #ffe5e3;
   --bad-text: #ff8b84;
   --alarm: #e8a13c;
+  --warn: var(--alarm-text);
+  --warning: var(--warn);
+  --warning-bg: #332512;
   --alarm-text: #f4bd6a;
   --radius: 10px;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -72,6 +86,8 @@ body {
 .cl-hero-why-label { color: var(--accent-text); }
 
 .scope-line { margin: 0 0 1rem; }
+.challenge-callout { margin: -0.35rem 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--control-border); border-left: 4px solid var(--accent); border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-weight: 700; }
+.challenge-callout a { color: var(--text); }
 
 /* ---------- tabs ---------- */
 .tabs { margin: 0.5rem 0 1.25rem; }
@@ -105,6 +121,9 @@ body {
 
 /* ---------- panels ---------- */
 .panel { animation: fade 0.2s ease; }
+.lecture-reading { margin: 2rem 0 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.lecture-reading h2 { margin-top: 0; }
+.student-workspace select { appearance: auto; background-image: none; }
 .panel-intro h2 { font-size: 1.35rem; margin: 0 0 0.5rem; }
 .panel-intro p { color: var(--text-dim); margin: 0 0 0.6rem; max-width: 72ch; }
 .panel-intro p code, .callout code, .check-explain code, .holder-note code { background: var(--surface-2); padding: 0.05em 0.3em; border-radius: 4px; color: var(--text); }

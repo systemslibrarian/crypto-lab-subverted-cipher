@@ -4,6 +4,8 @@ dist
 *.local
 playwright-report
 test-results
+__pycache__/
+*.pyc
 public/deployment.json
 chat.md
 # The template's local copy stays on disk and out of the repo (template §4.1); the brief is tracked as brief.md.

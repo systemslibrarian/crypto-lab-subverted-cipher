@@ -304,10 +304,22 @@ test.describe('the other exhibits say what they computed', () => {
     // Cross-check: the verdict's count and the rows it counts must agree.
     await expect(page.locator('#honest-kats .kat-row')).toHaveCount(5);
     await expect(page.locator('#honest-kats .kat-row.is-bad')).toHaveCount(0);
+    await expect(page.locator('#honest-kats .kat-name').first()).toContainText('original 2001 FIPS 197 Appendix C.1');
+    await expect(page.locator('#honest-kats .kat-name').first()).toContainText('current standard updated 2023');
+    await expect(page.locator('#honest-kats .kat-name').last()).toContainText('McGrew-Viega submission');
+    await expect(page.locator('#honest-kats .kat-name').last()).toContainText('governed by NIST SP 800-38D');
     // And one value re-derived here rather than read off the page: the FIPS 197
     // Appendix C.1 ciphertext.
     const fips = await page.locator('#honest-kats .kat-row').first().locator('code').innerText();
     expect(fips).toBe('69c4e0d86a7b0430d8cdb78070b4c55a');
+    const ivCondition = page.locator('details.disclosure').filter({ hasText: 'Why the IV is in the ciphertext at all' });
+    await ivCondition.locator('summary').click();
+    await expect(ivCondition).toContainText('no counter block repeats under the key');
+    await expect(ivCondition).toContainText('counter ranges overlap');
+    await expect(ivCondition).toContainText('must not wrap');
+    await expect(page.locator('.field-label').filter({ hasText: 'Decoded display after byte comparison' })).toBeVisible();
+    await expect(page.locator('[data-verdict="honest-last"]')).toContainText('Exact plaintext bytes match');
+    await expect(page.locator('[data-verdict="honest-last"]')).toContainText('decoded text is display only');
   });
 
   test('exhibit 2 shows F agreeing about half the time on honest ciphertexts and every time on subverted ones', async ({ page }) => {
@@ -442,7 +454,7 @@ test.describe('structure that a scan would otherwise call accessible', () => {
     // this probe exists to catch, and what a gate that force-reveals panels
     // destroys its own ability to see.
     const probe = await page.evaluate(() =>
-      ['swap', 'iv', 'bias', 'budget', 'unique'].map((id) => {
+      ['swap', 'iv', 'bias', 'budget', 'unique', 'challenge'].map((id) => {
         const el = document.getElementById(`panel-${id}`)!;
         return {
           id,

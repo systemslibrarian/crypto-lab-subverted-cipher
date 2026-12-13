@@ -3,7 +3,7 @@
 Algorithm-substitution attacks on AES counter mode, in the browser: an encryptor that
 decrypts correctly and can pass the checks in this exhibit while handing its key to whoever
 holds the subversion key, by IV replacement in one ciphertext and by biased ciphertexts at
-one key bit each, then a deterministic unique-ciphertext scheme with no room to hide a bit.
+one key bit each, then a deterministic unique-ciphertext scheme with no room to hide a bit. The Challenge lets students write Python to distinguish honest CTR$ from first-ciphertext IV replacement.
 
 **Live demo:** <https://systemslibrarian.github.io/crypto-lab-subverted-cipher/>
 
@@ -16,6 +16,8 @@ Kenneth G. Paterson and Phillip Rogaway, *Security of Symmetric Encryption again
 Surveillance* (CRYPTO 2014; IACR ePrint [2014/438](https://eprint.iacr.org/2014/438)), and
 of the defence the same paper proves works.
 
+The Python Challenge measures the same IV-replacement game in two roles: the subversion-key holder can open the first ciphertext under a candidate recovered key, while the outsider control receives no holder operation and stays at the fair-prior baseline.
+
 **The setting.** The user's encryption code has been replaced. The replacement has to
 produce ciphertexts the honest decryptor decrypts correctly, and it has to be
 indistinguishable from the real code even to a tester who knows the user's key. Whoever
@@ -23,7 +25,9 @@ holds a separate subversion key `K~` gains the user's key `K`.
 
 **The base scheme** is CTR$: `ciphertext = IV ‖ AES-CTR_K(message)`, with a fresh random
 16-byte IV used as the initial counter block and the counter incremented as a 128-bit
-big-endian integer. It is randomized, stateless, and it surfaces its IV — which is exactly
+big-endian integer. Counter mode’s full condition is uniqueness of every counter block under
+one key, across and within messages; the random 128-bit start and full-width increment provide
+that with overwhelming probability for these short messages until wraparound. It is randomized, stateless, and it surfaces its IV — which is exactly
 the class of scheme the paper shows is subvertible.
 
 **The two attacks.**
@@ -46,9 +50,9 @@ Theorem 4 says a subversion of such a scheme that keeps decryption correct has s
 advantage **zero** — the subverted code is forced to emit the same ciphertext the honest
 code would have. Exhibit 6 builds one.
 
-**What is real.** AES-128 is written out here (FIPS 197) because the attacks need single
+**What is real.** AES-128 is written out here (the current 2023 FIPS 197 update) because the attacks need single
 blocks enciphered and deciphered in the open, and it is cross-checked against WebCrypto on
-random blocks in both directions; HMAC-SHA-256 and AES-GCM are WebCrypto's. Every rate on
+random blocks in both directions. The displayed AES known answer is identified as the original 2001 Appendix C.1 example. HMAC-SHA-256 and AES-GCM are WebCrypto's; the GCM example is the McGrew–Viega submission vector for the construction standardized by NIST SP 800-38D. Every rate on
 the page is counted from runs with the real primitives. No key or subversion key leaves the
 browser or outlives the session.
 
@@ -61,9 +65,9 @@ anything.
 
 1. **The honest encryptor.** CTR$ with real AES: encrypt, decrypt, see the IV as the first
    16 bytes, and run the three checks a careful user can run — round trip, no repeated IV,
-   and a chi-square test on the IV byte histogram. Five published vectors (FIPS 197,
-   NIST SP 800-38A, RFC 4231, McGrew–Viega GCM) are recomputed in your browser and compared
-   with the documents.
+   and a chi-square test on the IV byte histogram. Five published vectors (the original 2001
+   FIPS 197 Appendix C.1 example, current AES under FIPS 197-upd1, NIST SP 800-38A,
+   RFC 4231, and a McGrew–Viega GCM submission vector under NIST SP 800-38D) are recomputed in your browser and compared with the documents.
 2. **Swap the code.** A switch replaces the encryptor. The ciphertexts change; the checks do
    not. A second, clearly separated panel is the holder of the subversion key, showing the
    one thing the user cannot compute: `F(K~, C, j)`, which agrees with the key bit about half
@@ -87,6 +91,9 @@ anything.
    rejected; a receiver whose counter is out of step rejects; and the biased-ciphertext
    subverter, handed this scheme, reports that it has no coins to choose and emits exactly
    the honest ciphertext.
+7. **Challenge.** Write `def adversary(oracle) -> int:` in Python. In the key-holder scenario,
+   classify one genuine chosen-message ciphertext using the separate holder operation; then
+   compare it with the outsider control, which has no holder capability.
 
 **Not in scope**, and said so on the page: public-key (asymmetric) subversion keys (the
 paper's appendix B); the stateless variant from the later work of Bellare, Jaeger and Kane;
@@ -155,12 +162,26 @@ No claim is made that any deployed system was subverted this way.
 ```bash
 npm install
 npm run dev        # http://localhost:5173/crypto-lab-subverted-cipher/
-npm test           # the unit suite
+npm test           # unit, native Python-kit, and Challenge mutation gates
 npm run build      # maintenance controls, typecheck, production build
 npm run test:a11y  # builds, serves, then the axe WCAG gate and the claims suite
+npm run test:python # fixture-backed native Python-kit checks
 npm run mutate list     # the recorded mutations and what owns each
 npm run test:mutation   # judge them all in an isolated tree (needs a clean tree)
 ```
+
+The Challenge pins shared component release `2026.12.10.1`, package commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8`, and Pyodide `314.0.8`. Pyodide is self-hosted and loaded only after Run. The panel downloads the fixture-backed native kit as `subverted-cipher-python-kit.zip`.
+
+Against baseline commit `4d4e26b9b9be58e09056ee68ab55ccfba6bbdf9c`, the initial HTML, entry JavaScript, and CSS transfer grows from 82,194 raw / 28,735 gzip bytes to 183,811 raw / 58,078 gzip bytes: +101,617 raw / +29,343 gzip bytes. The separately lazy-loaded shared runtime and self-hosted Pyodide assets are 13,437,830 raw / 6,325,938 gzip bytes and are not requested until the first Run. The downloadable Python kit is 12,909 bytes.
+
+---
+
+## Primary Sources
+
+- **Exhibits 2–6 and Challenge:** Mihir Bellare, Kenneth G. Paterson, Phillip Rogaway, “Security of Symmetric Encryption against Mass Surveillance,” *Lecture Notes in Computer Science*, 2014, pp. 1–19 — [doi:10.1007/978-3-662-44371-2_1](https://doi.org/10.1007/978-3-662-44371-2_1).
+- **Exhibit 1 and Challenge:** National Institute of Standards and Technology (US), *Advanced Encryption Standard (AES)*, FIPS 197-upd1, 2023 — [doi:10.6028/NIST.FIPS.197-upd1](https://doi.org/10.6028/NIST.FIPS.197-upd1). M J Dworkin, *Recommendation for Block Cipher Modes of Operation: Methods and Techniques*, NIST SP 800-38A, 2001 — [doi:10.6028/NIST.SP.800-38A](https://doi.org/10.6028/NIST.SP.800-38A).
+- **Exhibit 6 — unique ciphertext instance:** M J Dworkin, *Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC*, NIST SP 800-38D, 2007 — [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D).
+- **Exhibit 6 — comparison construction:** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013 — [doi:10.17487/RFC6979](https://doi.org/10.17487/RFC6979).
 
 ---
 
@@ -177,8 +198,11 @@ npm run test:mutation   # judge them all in an isolated tree (needs a clean tree
 
 ## Build & Verify
 
-**124 tests pass** — 85 unit tests (Vitest, in `src/**/*.test.ts`), 21 browser claims tests,
-a 2-test WCAG gate, and 16 maintenance controls the build runs before it compiles anything.
+**146 tests pass** — 96 unit tests (Vitest, in `src/**/*.test.ts`), 4 native Python-kit
+tests, 28 browser claims tests, a 2-test WCAG gate, and 16 maintenance controls the build
+runs before it compiles anything. The Tier A Challenge mutation gate separately builds and
+kills 20 source-condition inversions with named owning tests; the pre-existing exhibit ledger
+retains its 10 cryptographic verdict mutations.
 
 Known-answer tests, each checked against its document:
 

@@ -8,7 +8,7 @@
 import { be32, concat, fromHex, utf8 } from './bytes.js';
 import type { CoinSource } from './types.js';
 
-/** FIPS 197 Appendix C.1. */
+/** Original 2001 FIPS 197 Appendix C.1; the current AES standard is the 2023 update. */
 export const FIPS197_C1 = {
   key: fromHex('000102030405060708090a0b0c0d0e0f'),
   plaintext: fromHex('00112233445566778899aabbccddeeff'),
@@ -75,7 +75,8 @@ export const RFC4231 = [
 
 /**
  * AES-GCM, from the McGrew-Viega test set ("The Galois/Counter Mode of
- * Operation (GCM)", submission to NIST, 2004), test cases 3 and 4: the same
+ * Operation (GCM)", submission to NIST, 2004), test cases 3 and 4, under the
+ * construction subsequently standardized in NIST SP 800-38D (2007): the same
  * key and 96-bit IV, four blocks of plaintext without and then 60 bytes with
  * associated data. Independently reproduced with OpenSSL on 2026-11-15.
  */

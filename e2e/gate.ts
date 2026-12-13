@@ -238,7 +238,7 @@ export async function boot(page: Page): Promise<void> {
 
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(6);
+  await expect(page.locator('.tab-btn')).toHaveCount(7);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
   // best-practice, not WCAG-tagged, so `withTags` never runs it.
@@ -257,7 +257,7 @@ export async function boot(page: Page): Promise<void> {
   // asserted, because "empty" is this lab's tell that a renderer threw.
   await expect(page.locator('#honest-roundtrip .verdict-pass')).toBeVisible();
   await expect(page.locator('#honest-log .log-row')).toHaveCount(1);
-  for (const id of ['swap', 'iv', 'bias', 'budget', 'unique']) {
+  for (const id of ['swap', 'iv', 'bias', 'budget', 'unique', 'challenge']) {
     await expect(page.locator(`#panel-${id}`)).toBeHidden();
     await expect(page.locator(`#panel-${id}`)).toBeEmpty();
   }
@@ -808,4 +808,19 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
 
   await page.getByRole('tab', { name: /Nothing to choose/ }).focus();
   await scanAt('the active tab focused');
+
+  // ── Challenge: shared Python result and error states ────────────────────
+  await openTab(page, /^Challenge$/, '#panel-challenge');
+  const worked = page.locator('#student-worked');
+  if ((await worked.getAttribute('open')) === null) await worked.locator('summary').click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 180_000 });
+  await scanAt('Challenge: the key-holder Python program completed');
+
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 2\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+  await scanAt('Challenge: wrong return type failed closed');
 }

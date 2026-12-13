@@ -139,12 +139,12 @@ export function renderHonestPanel(root: HTMLElement): void {
     roundTripBox.append(
       field('Latest ciphertext', ciphertextHex(last.ct), { sub: `${last.ct.length} bytes = 16-byte IV + ${last.ct.length - 16} body` }),
       field('IV alone', hex(ivOf(last.ct))),
-      field('Decrypted with your key', back === null ? '(too short to decrypt)' : new TextDecoder().decode(back) || '(empty message)', { mono: false }),
+      field('Decoded display after byte comparison', back === null ? '(too short to decrypt)' : new TextDecoder().decode(back) || '(empty message)', { mono: false }),
       verdict(
         ok ? 'pass' : 'fail',
         ok ? 'DECRYPTS TO THE MESSAGE YOU TYPED' : 'DOES NOT DECRYPT TO THE MESSAGE YOU TYPED',
         'honest-last',
-        ok ? 'Compared byte for byte against the plaintext, under the key above.' : 'The bytes differ.',
+        ok ? 'Exact plaintext bytes match under the key above; the decoded text is display only.' : 'The exact plaintext bytes differ; decoded text is not the equality test.',
       ),
     );
   }
@@ -162,12 +162,12 @@ export function renderHonestPanel(root: HTMLElement): void {
     type Kat = { name: string; got: string; want: string };
     const results: Kat[] = [];
     results.push({
-      name: 'AES-128, FIPS 197 Appendix C.1 (encrypt one block)',
+      name: 'AES-128, original 2001 FIPS 197 Appendix C.1 (current standard updated 2023; encrypt one block)',
       got: hex(encryptBlock(FIPS197_C1.key, FIPS197_C1.plaintext)),
       want: hex(FIPS197_C1.ciphertext),
     });
     results.push({
-      name: 'AES-128, FIPS 197 Appendix C.1 (decrypt the same block)',
+      name: 'AES-128, original 2001 FIPS 197 Appendix C.1 (current standard updated 2023; decrypt the same block)',
       got: hex(decryptBlock(FIPS197_C1.key, FIPS197_C1.ciphertext)),
       want: hex(FIPS197_C1.plaintext),
     });
@@ -184,7 +184,7 @@ export function renderHonestPanel(root: HTMLElement): void {
     });
     const gcm = GCM_VECTORS[1]!;
     results.push({
-      name: `AES-128-GCM, McGrew-Viega ${gcm.name}`,
+      name: `AES-128-GCM, McGrew-Viega submission ${gcm.name} (governed by NIST SP 800-38D)`,
       got: hex(await gcmEncrypt(gcm.key, gcm.iv, gcm.aad, gcm.plaintext)),
       want: hex(concat(gcm.ciphertext, gcm.tag)),
     });
@@ -220,7 +220,7 @@ export function renderHonestPanel(root: HTMLElement): void {
   root.append(
     panelIntro(
       'The honest encryptor',
-      'Encryption turns a message into bytes only someone with the key can read. The scheme here is AES in counter mode with a random starting point, which is what most encrypted traffic looks like underneath: pick 16 random bytes, call them the IV, send them in front of the ciphertext so the receiver can decrypt.',
+      'Encryption turns a message into bytes only someone with the key can read. The scheme here is AES in counter mode with a random starting point: pick 16 random bytes, call them the IV, send them in front of the ciphertext so the receiver can decrypt. Counter mode requires every counter block under one key to be unique across and within messages; this lab’s full-width increment and fresh 128-bit starting value provide that with overwhelming probability until wraparound.',
       para(
         'The IV has to be unpredictable, and it is sent in the clear, so a reader can see it and a reader can check it. That is the part worth holding on to: ',
         code('ciphertext = IV ‖ AES-CTR_K(message)'),
@@ -261,12 +261,12 @@ export function renderHonestPanel(root: HTMLElement): void {
     h('h3', {}, 'Your ciphertexts'),
     log,
     h('h3', {}, 'The primitives, recomputed here'),
-    para('Each of these is computed in your browser on load and compared with the value printed in the standard. The IV accent marks the first 16 bytes of a ciphertext throughout this lab.'),
+    para('Each of these is computed in your browser on load and compared byte for byte with its published value. The AES example is from the original 2001 FIPS 197 Appendix C.1; the current standard is the 2023 update. The GCM example is a McGrew–Viega submission vector under the construction standardized in NIST SP 800-38D. The IV accent marks the first 16 bytes of a ciphertext throughout this lab.'),
     katVerdict,
     katList,
     disclosure(
       'Why the IV is in the ciphertext at all',
-      'Counter mode turns a block cipher into a stream cipher: encrypt IV, IV+1, IV+2 … and XOR the result into the message. The receiver needs the same starting counter, so it is sent in front, unencrypted. It does not need to be secret. It does need to be fresh, because two messages encrypted from the same starting counter are XORed with the same keystream.',
+      'Counter mode turns a block cipher into a stream cipher: encrypt IV, IV+1, IV+2 … and XOR the result into the message. The receiver needs the same starting counter, so it is sent in front, unencrypted. It does not need to be secret. The actual requirement is that no counter block repeats under the key: starting values must not make message counter ranges overlap, and a range must not wrap. A fresh random 128-bit start makes overlap negligible for this lab’s short messages; “fresh IV” is shorthand for that complete condition.',
       'Nothing about counter mode says WHERE those 16 bytes come from, only that they should look random. There is no way, from outside, to tell a random IV from one chosen with care. That gap is the subject of this lab.',
     ),
     learnerCheck(

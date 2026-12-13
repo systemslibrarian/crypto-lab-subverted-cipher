@@ -7,13 +7,19 @@
     "dev": "vite",
     "build": "npm run test:maintenance && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "npm run test:unit && npm run test:python && npm run test:student-mutations",
+    "test:unit": "vitest run",
+    "test:python": "python3 -m unittest discover -s python/tests -v",
+    "test:student-mutations": "node mutations/check-student-challenge.mjs",
     "test:watch": "vitest",
     "test:a11y": "playwright test",
     "test:claims": "playwright test --project=claims",
     "test:maintenance": "node --test tests/maintenance-controls.node.mjs",
     "mutate": "node scripts/mutate.mjs",
     "test:mutation": "node scripts/mutate.mjs run"
+  },
+  "dependencies": {
+    "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
