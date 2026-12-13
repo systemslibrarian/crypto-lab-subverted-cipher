@@ -29,6 +29,7 @@ function panelEl(key: PanelKey): HTMLElement {
 function ensureRendered(key: PanelKey): void {
   if (rendered.has(key)) return;
   renderers[key](panelEl(key));
+  if (key === 'challenge') document.getElementById('tab-challenge')?.setAttribute('aria-controls', 'challenge');
   rendered.add(key);
 }
 

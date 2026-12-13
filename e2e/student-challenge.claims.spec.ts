@@ -35,6 +35,7 @@ test.describe('Python Challenge', () => {
     await boot(page);
     await expect(page.locator('.cl-hero + .challenge-callout a')).toHaveText('🎯 Challenge — write your own attack in Python and measure it →');
     await page.getByRole('tab', { name: /^Challenge$/ }).click();
+    await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-controls', 'challenge');
     await expect(page.locator('#challenge h2')).toHaveText('Challenge');
     await expect(page.locator('.challenge-kind')).toHaveText('Distinguish');
     await expect(page.locator('.challenge-level')).toHaveText('Intermediate');
