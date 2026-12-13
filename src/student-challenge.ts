@@ -67,7 +67,7 @@ const exercises: StudentExercise<0 | 1>[] = [
 export function mountSubvertedChallenge(panel: HTMLElement): { dispose(): void } {
   const section = document.createElement('section'); section.id = 'challenge'; section.className = 'student-workspace'; section.setAttribute('aria-label', 'Challenge'); panel.append(section);
   return mountStudentWorkspace(section, {
-    exercises, kind: 'Distinguish', level: 'Advanced', heading: 'Challenge', kicker: 'STUDENT-WRITTEN PYTHON',
+    exercises, kind: 'Distinguish', level: 'Intermediate', heading: 'Challenge', kicker: 'STUDENT-WRITTEN PYTHON',
     goal: 'Distinguish an honest AES-CTR encryptor from the IV-replacement subversion and measure the holder’s advantage.',
     intro: 'Both worlds return genuine ciphertexts that the honest receiver can decrypt. In the key-holder exercise, your program can apply the separate holder operation and test a known message; the outsider control withholds that capability. The comparison shows who can detect the replacement in this toy construction and does not claim that statistical output tests expose a production subversion.',
     rules: 'Every trial samples a fair class, fresh AES user key, fresh subversion key and fresh honest IV where applicable. The subverted class uses the lab’s existing first-ciphertext IV replacement. Invalid calls, wrong return types, exceptions and timeouts fail closed.',
