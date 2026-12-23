@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EXHIBIT_NOTES, READING_LIST, withReading } from './reading.js';
 
-const expected = ['10.1007/978-3-662-44371-2_1', '10.6028/NIST.FIPS.197-upd1', '10.6028/NIST.SP.800-38A', '10.6028/NIST.SP.800-38D', '10.17487/RFC6979'] as const;
+const expected = ['10.1007/978-3-662-44371-2_1', '10.1145/2810103.2813681', '10.1007/978-3-662-48116-5_28', '10.46586/tosc.v2021.i2.389-422', '10.6028/NIST.FIPS.197-upd1', '10.6028/NIST.SP.800-38A', '10.6028/NIST.SP.800-38D', '10.17487/RFC6979'] as const;
 
 /** The exhibits the notes name, with the element id of each one's tab panel. */
 const EXHIBIT_IDS: Readonly<Record<string, string>> = {
@@ -18,10 +18,10 @@ const EXHIBIT_IDS: Readonly<Record<string, string>> = {
 const page = readFileSync('index.html', 'utf8');
 
 describe('Further reading data', () => {
-  it('pins the five selected catalog sources and Crossref check date', () => {
+  it('pins the eight selected catalog sources and their check dates', () => {
     expect(READING_LIST.map((record) => record.doi)).toEqual(expected);
-    expect(READING_LIST.map((record) => record.catalogId)).toEqual(['EP2014-0438', 'CL11485', 'CL11473', 'CL11469', 'CL21398']);
-    expect(READING_LIST.every((record) => record.checkedUtc === '2026-12-12')).toBe(true);
+    expect(READING_LIST.map((record) => record.catalogId)).toEqual(['EP2014-0438', 'EP2015-0808', 'EP2015-0748', 'CL1426', 'CL11485', 'CL11473', 'CL11469', 'CL21398']);
+    expect(READING_LIST.map((record) => record.checkedUtc)).toEqual(['2026-12-12', '2026-12-23', '2026-12-23', '2026-12-23', '2026-12-12', '2026-12-12', '2026-12-12', '2026-12-12']);
     const markup = page.slice(page.indexOf('<!-- BEGIN GENERATED FURTHER READING -->'), page.indexOf('<!-- END GENERATED FURTHER READING -->'));
     for (const doi of expected) { expect(markup).toContain(`href="https://doi.org/${doi}"`); expect(markup).toContain(`>doi:${doi}</a>`); }
   });

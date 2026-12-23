@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-12",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written. Records whose metadataSource is an OpenAlex address were added on 23 December 2026 from that OpenAlex lookup (title, year, authors, venue and pages).",
   "records": [
     {
       "doi": "10.1007/978-3-662-44371-2_1",
@@ -17,6 +17,53 @@
       "citation": "Mihir Bellare, Kenneth G. Paterson, Phillip Rogaway, “Security of Symmetric Encryption against Mass Surveillance,” Lecture Notes in Computer Science, 2014, pp. 1–19.",
       "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
       "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1145/2810103.2813681",
+      "title": "Mass-surveillance without the State: Strongly Undetectable Algorithm-Substitution Attacks",
+      "authors": [
+        "Mihir Bellare",
+        "Joseph Jaeger",
+        "Daniel M. Kane"
+      ],
+      "year": 2015,
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "1431-1440",
+      "catalogId": "EP2015-0808",
+      "citation": "Mihir Bellare, Joseph Jaeger, Daniel M. Kane, “Mass-surveillance without the State: Strongly Undetectable Algorithm-Substitution Attacks,” ACM SIGSAC Conference on Computer and Communications Security (CCS), 2015, pp. 1431–1440.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2810103.2813681",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-662-48116-5_28",
+      "title": "A More Cautious Approach to Security Against Mass Surveillance",
+      "authors": [
+        "Jean Paul Degabriele",
+        "Pooya Farshim",
+        "Bertram Poettering"
+      ],
+      "year": 2015,
+      "venue": "Fast Software Encryption, Lecture Notes in Computer Science",
+      "pages": "579-598",
+      "catalogId": "EP2015-0748",
+      "citation": "Jean Paul Degabriele, Pooya Farshim, Bertram Poettering, “A More Cautious Approach to Security Against Mass Surveillance,” Fast Software Encryption, Lecture Notes in Computer Science, 2015, pp. 579–598.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-48116-5_28",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.46586/tosc.v2021.i2.389-422",
+      "title": "Algorithm Substitution Attacks: State Reset Detection and Asymmetric Modifications",
+      "authors": [
+        "Philip Hodges",
+        "Douglas Stebila"
+      ],
+      "year": 2021,
+      "venue": "IACR Transactions on Symmetric Cryptology, 2021(2)",
+      "pages": "389-422",
+      "catalogId": "CL1426",
+      "citation": "Philip Hodges, Douglas Stebila, “Algorithm Substitution Attacks: State Reset Detection and Asymmetric Modifications,” IACR Transactions on Symmetric Cryptology, 2021(2), 2021, pp. 389–422.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.46586/tosc.v2021.i2.389-422",
+      "checkedUtc": "2026-12-23"
     },
     {
       "doi": "10.6028/NIST.FIPS.197-upd1",

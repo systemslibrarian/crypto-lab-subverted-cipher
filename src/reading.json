@@ -8,6 +8,30 @@
     "note": "Exhibit 2 — Swap the code: The introduction and security model separate correct decryption from resistance to a replaced encryption implementation. Exhibit 3 — IV replacement: Section 4.1 gives the stateful IV-replacement attack that carries the user key in the first ciphertext. Exhibit 4 — Biased ciphertexts: Section 4.2 gives the biased-ciphertext attack and its one-key-bit-per-ciphertext extraction rule. Exhibit 5 — How little randomness: The coin-budget analysis explains the failure probability measured by this exhibit. Exhibit 6 — Nothing to choose: Section 5 defines unique ciphertexts and gives the stateful nonce-based construction used by the exhibit. Challenge: The IV-replacement attack gives the two encryptors of this game: an honest random IV, or a first IV that is the user key encrypted under the subversion key."
   },
   {
+    "label": "Exhibit 4 — Biased ciphertexts",
+    "citation": "Mihir Bellare, Joseph Jaeger, Daniel M. Kane, “Mass-surveillance without the State: Strongly Undetectable Algorithm-Substitution Attacks,” ACM SIGSAC Conference on Computer and Communications Security (CCS), 2015, pp. 1431–1440.",
+    "doi": "10.1145/2810103.2813681",
+    "catalogId": "EP2015-0808",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 4 — Biased ciphertexts: Gives stateless algorithm-substitution attacks that break every randomized scheme, not only the coin-injective ones this exhibit's stateful attack needs, under a strong undetectability notion the paper formalizes; it is the stateless variant this lab leaves out of scope."
+  },
+  {
+    "label": "Exhibit 6 — Nothing to choose",
+    "citation": "Jean Paul Degabriele, Pooya Farshim, Bertram Poettering, “A More Cautious Approach to Security Against Mass Surveillance,” Fast Software Encryption, Lecture Notes in Computer Science, 2015, pp. 579–598.",
+    "doi": "10.1007/978-3-662-48116-5_28",
+    "catalogId": "EP2015-0748",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 6 — Nothing to choose: Argues that an assumption implicit in the CRYPTO 2014 model severely limits the subverter, shows that weakening it slightly leaves the security notion unsatisfiable by any symmetric scheme, deterministic or stateful, and restores that paper's positive result in a refined model while cautioning that this defence does not stop most other covert-channel attacks."
+  },
+  {
+    "label": "Exhibit 3 — IV replacement",
+    "citation": "Philip Hodges, Douglas Stebila, “Algorithm Substitution Attacks: State Reset Detection and Asymmetric Modifications,” IACR Transactions on Symmetric Cryptology, 2021(2), 2021, pp. 389–422.",
+    "doi": "10.46586/tosc.v2021.i2.389-422",
+    "catalogId": "CL1426",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 3 — IV replacement: Shows that many published stateful algorithm-substitution attacks can be detected by simple methods that reset the encryptor's state, the weakness this exhibit points to when a reset makes the subverted code repeat its IV, and introduces asymmetric attacks on symmetric encryption that stay undetectable or unexploitable even for someone who knows the embedded subversion key."
+  },
+  {
     "label": "Exhibit 1 — Honest encryptor, Challenge",
     "citation": "National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” FIPS 197-upd1, 2023.",
     "doi": "10.6028/NIST.FIPS.197-upd1",

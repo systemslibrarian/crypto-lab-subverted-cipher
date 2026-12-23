@@ -3,6 +3,9 @@ import { boot } from './gate';
 
 const expected = [
   ['doi:10.1007/978-3-662-44371-2_1', 'https://doi.org/10.1007/978-3-662-44371-2_1'],
+  ['doi:10.1145/2810103.2813681', 'https://doi.org/10.1145/2810103.2813681'],
+  ['doi:10.1007/978-3-662-48116-5_28', 'https://doi.org/10.1007/978-3-662-48116-5_28'],
+  ['doi:10.46586/tosc.v2021.i2.389-422', 'https://doi.org/10.46586/tosc.v2021.i2.389-422'],
   ['doi:10.6028/NIST.FIPS.197-upd1', 'https://doi.org/10.6028/NIST.FIPS.197-upd1'],
   ['doi:10.6028/NIST.SP.800-38A', 'https://doi.org/10.6028/NIST.SP.800-38A'],
   ['doi:10.6028/NIST.SP.800-38D', 'https://doi.org/10.6028/NIST.SP.800-38D'],
