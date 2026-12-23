@@ -1,0 +1,74 @@
+{
+  "checkedUtc": "2026-12-12",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "records": [
+    {
+      "doi": "10.1007/978-3-662-44371-2_1",
+      "title": "Security of Symmetric Encryption against Mass Surveillance",
+      "authors": [
+        "Mihir Bellare",
+        "Kenneth G. Paterson",
+        "Phillip Rogaway"
+      ],
+      "year": 2014,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "1-19",
+      "catalogId": "EP2014-0438",
+      "citation": "Mihir Bellare, Kenneth G. Paterson, Phillip Rogaway, “Security of Symmetric Encryption against Mass Surveillance,” Lecture Notes in Computer Science, 2014, pp. 1–19.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.6028/NIST.FIPS.197-upd1",
+      "title": "Advanced Encryption Standard (AES)",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2023,
+      "venue": "FIPS 197-upd1",
+      "catalogId": "CL11485",
+      "citation": "National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” FIPS 197-upd1, 2023.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.6028/NIST.SP.800-38A",
+      "title": "Recommendation for Block Cipher Modes of Operation: Methods and Techniques",
+      "authors": [
+        "M J Dworkin"
+      ],
+      "year": 2001,
+      "venue": "NIST SP 800-38A",
+      "catalogId": "CL11473",
+      "citation": "M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST SP 800-38A, 2001.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.6028/NIST.SP.800-38D",
+      "title": "Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC",
+      "authors": [
+        "M J Dworkin"
+      ],
+      "year": 2007,
+      "venue": "NIST SP 800-38D",
+      "catalogId": "CL11469",
+      "citation": "M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST SP 800-38D, 2007.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.17487/RFC6979",
+      "title": "Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA)",
+      "authors": [
+        "T. Pornin"
+      ],
+      "year": 2013,
+      "venue": "RFC 6979",
+      "catalogId": "CL21398",
+      "citation": "T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    }
+  ]
+}

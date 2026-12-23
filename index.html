@@ -189,22 +189,15 @@
         <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
       </aside>
 
-      <p class="callout callout-info scope-line">
-        A teaching demo, not production crypto. The AES, HMAC-SHA-256 and AES-GCM are real (WebCrypto,
-        plus a FIPS 197 AES block written out so the IV can be enciphered and deciphered in the open), and
-        every subversion key lives only in this page's memory for this session. The user-side checks in
-        exhibits 1 and 2 illustrate undetectability; the proof is the paper's and rests on F being a PRF.
-      </p>
-
       <nav class="tabs" aria-label="Exhibits">
-        <div class="tab-list" role="tablist" aria-label="Subverted Cipher exhibits">
-          <button class="tab-btn" role="tab" id="tab-honest" aria-selected="true" aria-controls="panel-honest" data-panel="honest">1 · Honest encryptor</button>
-          <button class="tab-btn" role="tab" id="tab-swap" aria-selected="false" aria-controls="panel-swap" data-panel="swap" tabindex="-1">2 · Swap the code</button>
-          <button class="tab-btn" role="tab" id="tab-iv" aria-selected="false" aria-controls="panel-iv" data-panel="iv" tabindex="-1">3 · IV replacement</button>
-          <button class="tab-btn" role="tab" id="tab-bias" aria-selected="false" aria-controls="panel-bias" data-panel="bias" tabindex="-1">4 · Biased ciphertexts</button>
-          <button class="tab-btn" role="tab" id="tab-budget" aria-selected="false" aria-controls="panel-budget" data-panel="budget" tabindex="-1">5 · How little randomness</button>
-          <button class="tab-btn" role="tab" id="tab-unique" aria-selected="false" aria-controls="panel-unique" data-panel="unique" tabindex="-1">6 · Nothing to choose</button>
-          <button class="tab-btn" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1">Challenge</button>
+        <div class="tab-list exhibit-strip" role="tablist" aria-label="Subverted Cipher exhibits">
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-honest" aria-selected="true" aria-controls="panel-honest" data-panel="honest"><span class="exhibit-strip-num" aria-hidden="true">01</span> Honest encryptor</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-swap" aria-selected="false" aria-controls="panel-swap" data-panel="swap" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span> Swap the code</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-iv" aria-selected="false" aria-controls="panel-iv" data-panel="iv" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span> IV replacement</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-bias" aria-selected="false" aria-controls="panel-bias" data-panel="bias" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span> Biased ciphertexts</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-budget" aria-selected="false" aria-controls="panel-budget" data-panel="budget" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span> How little randomness</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-unique" aria-selected="false" aria-controls="panel-unique" data-panel="unique" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span> Nothing to choose</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">07</span> Challenge</button>
         </div>
       </nav>
 
@@ -216,19 +209,47 @@
         <section id="panel-budget" class="panel" role="tabpanel" aria-labelledby="tab-budget" tabindex="0" hidden></section>
         <section id="panel-unique" class="panel" role="tabpanel" aria-labelledby="tab-unique" tabindex="0" hidden></section>
         <section id="panel-challenge" class="panel" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden></section>
+
+        <p class="callout callout-info scope-line">
+          A teaching demo, not production crypto. The AES, HMAC-SHA-256 and AES-GCM are real (WebCrypto,
+          plus a FIPS 197 AES block written out so the IV can be enciphered and deciphered in the open), and
+          every subversion key lives only in this page's memory for this session. The user-side checks in
+          exhibits 1 and 2 illustrate undetectability; the proof is the paper's and rests on F being a PRF.
+        </p>
       </main>
 
-      <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title"></section>
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Exhibit 2 — Swap the code, Exhibit 3 — IV replacement, Exhibit 4 — Biased ciphertexts, Exhibit 5 — How little randomness, Exhibit 6 — Nothing to choose, Challenge.</strong> Mihir Bellare, Kenneth G. Paterson, Phillip Rogaway, “Security of Symmetric Encryption against Mass Surveillance,” Lecture Notes in Computer Science, 2014, pp. 1–19. <a href="https://doi.org/10.1007/978-3-662-44371-2_1" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-662-44371-2_1</a>. Exhibit 2 — Swap the code: The introduction and security model separate correct decryption from resistance to a replaced encryption implementation. Exhibit 3 — IV replacement: Section 4.1 gives the stateful IV-replacement attack that carries the user key in the first ciphertext. Exhibit 4 — Biased ciphertexts: Section 4.2 gives the biased-ciphertext attack and its one-key-bit-per-ciphertext extraction rule. Exhibit 5 — How little randomness: The coin-budget analysis explains the failure probability measured by this exhibit. Exhibit 6 — Nothing to choose: Section 5 defines unique ciphertexts and gives the stateful nonce-based construction used by the exhibit. Challenge: The IV-replacement attack gives the two encryptors of this game: an honest random IV, or a first IV that is the user key encrypted under the subversion key.</li>
+      <li><strong>Exhibit 1 — Honest encryptor, Challenge.</strong> National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” FIPS 197-upd1, 2023. <a href="https://doi.org/10.6028/NIST.FIPS.197-upd1" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.197-upd1</a>. Exhibit 1 — Honest encryptor: The current AES standard defines the real block cipher used throughout the lab; the page identifies the historical example vector separately. Challenge: AES decryption of one block is how the key holder turns the IV back into the user key.</li>
+      <li><strong>Exhibit 1 — Honest encryptor, Challenge.</strong> M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST SP 800-38A, 2001. <a href="https://doi.org/10.6028/NIST.SP.800-38A" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-38A</a>. Exhibit 1 — Honest encryptor: Section 6.5 and Appendix B define counter-mode operation and the complete uniqueness requirement for counter blocks. Challenge: Counter-mode decryption is how your program tests a candidate key on the message it knows.</li>
+      <li><strong>Exhibit 6 — Nothing to choose.</strong> M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST SP 800-38D, 2007. <a href="https://doi.org/10.6028/NIST.SP.800-38D" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.SP.800-38D</a>. Exhibit 6 — Nothing to choose: The GCM authenticated-encryption definition governs the real AEAD instance and its nonce-uniqueness boundary.</li>
+      <li><strong>Exhibit 6 — Nothing to choose.</strong> T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013. <a href="https://doi.org/10.17487/RFC6979" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC6979</a>. Exhibit 6 — Nothing to choose: Deterministic signing is a comparison construction that removes one random choice without making a claim about surveillance resistance.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/">Corrupted Oracle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-subliminal-channels/">Subliminal Channels</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-anamorphic/">Anamorphic Channel</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
       <footer class="scripture-footer">
         <p class="footer-links">
           Source: M. Bellare, K. G. Paterson, P. Rogaway, <a href="https://eprint.iacr.org/2014/438" target="_blank" rel="noopener noreferrer">"Security of Symmetric Encryption against Mass Surveillance"</a> (CRYPTO 2014, IACR ePrint 2014/438).
-        </p>
-        <p class="footer-links">
-          Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/" target="_blank" rel="noopener noreferrer">crypto-lab-corrupted-oracle</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-subliminal-channels/" target="_blank" rel="noopener noreferrer">crypto-lab-subliminal-channels</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-anamorphic/" target="_blank" rel="noopener noreferrer">crypto-lab-anamorphic</a>
         </p>
         <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>

@@ -5,7 +5,6 @@ import { renderWorkbench } from './ui/workbench.js';
 import { renderBudgetPanel } from './ui/budgetPanel.js';
 import { renderUniquePanel } from './ui/uniquePanel.js';
 import { mountSubvertedChallenge } from './student-challenge.js';
-import { readingSectionMarkup } from './reading.js';
 
 type PanelKey = 'honest' | 'swap' | 'iv' | 'bias' | 'budget' | 'unique' | 'challenge';
 
@@ -39,7 +38,6 @@ function selectTab(key: PanelKey): void {
     const isActive = tab.dataset.panel === key;
     tab.setAttribute('aria-selected', String(isActive));
     tab.tabIndex = isActive ? 0 : -1;
-    tab.classList.toggle('active', isActive);
     panelEl(tab.dataset.panel as PanelKey).hidden = !isActive;
   }
   ensureRendered(key);
@@ -55,10 +53,24 @@ function openTabByHand(key: PanelKey): void {
   else if (key !== 'challenge' && onChallenge) history.replaceState(null, '', location.pathname + location.search);
 }
 
+/**
+ * A pointer click on a cell of the exhibit strip brings the top of the panel it opened
+ * to just under the sticky top bar. Keyboard activation (Enter or Space, a click with
+ * `detail` 0) and the arrow keys do not scroll, so the focused tab stays in view.
+ */
+function showPanelTop(key: PanelKey): void {
+  const bar = document.querySelector<HTMLElement>('.cl-topbar')?.offsetHeight ?? 0;
+  const top = panelEl(key).getBoundingClientRect().top + window.scrollY - bar - 12;
+  window.scrollTo({ top: Math.max(0, top) });
+}
+
 function wireTabs(): void {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => openTabByHand(tab.dataset.panel as PanelKey));
+    tab.addEventListener('click', (e) => {
+      openTabByHand(tab.dataset.panel as PanelKey);
+      if (e.detail > 0) showPanelTop(tab.dataset.panel as PanelKey);
+    });
     // Roving-tabindex arrow-key navigation across the tablist (WAI-ARIA pattern).
     tab.addEventListener('keydown', (e) => {
       let next = -1;
@@ -77,9 +89,6 @@ function wireTabs(): void {
 
 wireTabs();
 selectTab('honest');
-
-const reading = document.getElementById('lecture-reading');
-if (reading) reading.innerHTML = readingSectionMarkup();
 
 function activateChallengeHash(): void {
   const shared = location.hash.startsWith('#share=');

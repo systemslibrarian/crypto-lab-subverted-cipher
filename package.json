@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run test:maintenance && tsc --noEmit && vite build",
+    "build": "npm run reading:check && npm run test:maintenance && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "npm run test:unit && npm run test:python && npm run test:student-mutations",
     "test:unit": "vitest run",
@@ -16,7 +16,9 @@
     "test:claims": "playwright test --project=claims",
     "test:maintenance": "node --test tests/maintenance-controls.node.mjs",
     "mutate": "node scripts/mutate.mjs",
-    "test:mutation": "node scripts/mutate.mjs run"
+    "test:mutation": "node scripts/mutate.mjs run",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b70969fc88ded0ca8c983a9d1874f720072fbbd8"

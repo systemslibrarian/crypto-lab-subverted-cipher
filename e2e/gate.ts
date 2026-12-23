@@ -796,7 +796,7 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
   await scanAt('a primary button hovered');
 
   await page.getByRole('tab', { name: /Honest encryptor/ }).hover();
-  await scanAt('an inactive tab hovered — its surface-2 fill repainted');
+  await scanAt('an inactive tab hovered — its accent-tinted fill');
 
   await page.locator('.cl-topbar .cl-btn').first().hover();
   await scanAt('a shared top bar control hovered');

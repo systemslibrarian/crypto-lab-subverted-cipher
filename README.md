@@ -164,7 +164,7 @@ No claim is made that any deployed system was subverted this way.
 npm install
 npm run dev        # http://localhost:5173/crypto-lab-subverted-cipher/
 npm test           # unit, native Python-kit, and Challenge mutation gates
-npm run build      # maintenance controls, typecheck, production build
+npm run build      # reading check, maintenance controls, typecheck, production build
 npm run test:a11y  # builds, serves, then the axe WCAG gate and the claims suite
 npm run test:python # the take-home Python kit's own tests
 npm run mutate list     # the recorded mutations and what owns each
@@ -202,21 +202,33 @@ The Challenge tab is a Python workspace (Pyodide, in a sandboxed frame on the pa
 
 ## Primary Sources
 
-- **Exhibits 2–6 and Challenge:** Mihir Bellare, Kenneth G. Paterson, Phillip Rogaway, “Security of Symmetric Encryption against Mass Surveillance,” *Lecture Notes in Computer Science*, 2014, pp. 1–19 — [doi:10.1007/978-3-662-44371-2_1](https://doi.org/10.1007/978-3-662-44371-2_1).
-- **Exhibit 1 and Challenge:** National Institute of Standards and Technology (US), *Advanced Encryption Standard (AES)*, FIPS 197-upd1, 2023 — [doi:10.6028/NIST.FIPS.197-upd1](https://doi.org/10.6028/NIST.FIPS.197-upd1). M J Dworkin, *Recommendation for Block Cipher Modes of Operation: Methods and Techniques*, NIST SP 800-38A, 2001 — [doi:10.6028/NIST.SP.800-38A](https://doi.org/10.6028/NIST.SP.800-38A).
-- **Exhibit 6 — unique ciphertext instance:** M J Dworkin, *Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC*, NIST SP 800-38D, 2007 — [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D).
-- **Exhibit 6 — comparison construction:** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013 — [doi:10.17487/RFC6979](https://doi.org/10.17487/RFC6979).
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Exhibit 2 — Swap the code, Exhibit 3 — IV replacement, Exhibit 4 — Biased ciphertexts, Exhibit 5 — How little randomness, Exhibit 6 — Nothing to choose, Challenge.** Mihir Bellare, Kenneth G. Paterson, Phillip Rogaway, “Security of Symmetric Encryption against Mass Surveillance,” Lecture Notes in Computer Science, 2014, pp. 1–19. [doi:10.1007/978-3-662-44371-2_1](https://doi.org/10.1007/978-3-662-44371-2_1). Exhibit 2 — Swap the code: The introduction and security model separate correct decryption from resistance to a replaced encryption implementation. Exhibit 3 — IV replacement: Section 4.1 gives the stateful IV-replacement attack that carries the user key in the first ciphertext. Exhibit 4 — Biased ciphertexts: Section 4.2 gives the biased-ciphertext attack and its one-key-bit-per-ciphertext extraction rule. Exhibit 5 — How little randomness: The coin-budget analysis explains the failure probability measured by this exhibit. Exhibit 6 — Nothing to choose: Section 5 defines unique ciphertexts and gives the stateful nonce-based construction used by the exhibit. Challenge: The IV-replacement attack gives the two encryptors of this game: an honest random IV, or a first IV that is the user key encrypted under the subversion key.
+- **Exhibit 1 — Honest encryptor, Challenge.** National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” FIPS 197-upd1, 2023. [doi:10.6028/NIST.FIPS.197-upd1](https://doi.org/10.6028/NIST.FIPS.197-upd1). Exhibit 1 — Honest encryptor: The current AES standard defines the real block cipher used throughout the lab; the page identifies the historical example vector separately. Challenge: AES decryption of one block is how the key holder turns the IV back into the user key.
+- **Exhibit 1 — Honest encryptor, Challenge.** M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST SP 800-38A, 2001. [doi:10.6028/NIST.SP.800-38A](https://doi.org/10.6028/NIST.SP.800-38A). Exhibit 1 — Honest encryptor: Section 6.5 and Appendix B define counter-mode operation and the complete uniqueness requirement for counter blocks. Challenge: Counter-mode decryption is how your program tests a candidate key on the message it knows.
+- **Exhibit 6 — Nothing to choose.** M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST SP 800-38D, 2007. [doi:10.6028/NIST.SP.800-38D](https://doi.org/10.6028/NIST.SP.800-38D). Exhibit 6 — Nothing to choose: The GCM authenticated-encryption definition governs the real AEAD instance and its nonce-uniqueness boundary.
+- **Exhibit 6 — Nothing to choose.** T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013. [doi:10.17487/RFC6979](https://doi.org/10.17487/RFC6979). Exhibit 6 — Nothing to choose: Deterministic signing is a comparison construction that removes one random choice without making a claim about surveillance resistance.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json` and is written here and into the page by
+`npm run reading:write`; `docs/doi-verification.json` holds one bibliographic
+record per DOI.
 
 ---
 
 ## Related Demos
 
-- [Corrupted Oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/) — the
-  Dual_EC_DRBG backdoor: a subverted *generator* rather than a subverted *encryptor*.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Corrupted Oracle](https://systemslibrarian.github.io/crypto-lab-corrupted-oracle/)
 - [Subliminal Channels](https://systemslibrarian.github.io/crypto-lab-subliminal-channels/)
-  — the same idea in a signature nonce: choosing among valid outputs to carry a bit.
-- [Anamorphic Channel](https://systemslibrarian.github.io/crypto-lab-anamorphic/) — the
-  cooperative mirror image, where the sender *wants* the hidden channel.
+- [Anamorphic Channel](https://systemslibrarian.github.io/crypto-lab-anamorphic/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

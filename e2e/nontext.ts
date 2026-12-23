@@ -13,13 +13,14 @@ import type { Page } from '@playwright/test';
  * the boundary token — `--control-border` — applied to `.mono-input`,
  * `.msg-input`, `.num-input`, the base `.btn` and the `.switch` track, but
  * tokens are discarded by overrides, and that is what this oracle exists to
- * measure rather than trust. Four shapes on this page override or bypass it:
- * `.btn-primary`, `.tab-btn.active` and the ON state of the `role="switch"`
- * control all fill with `--accent` and must therefore carry an `--accent-ink`
- * edge, because a border the same colour as the fill is no boundary at all;
- * and `.tab-btn` in its resting state declares `border: 1px solid transparent`
- * as a layout spacer, which the per-side test below is careful not to count as
- * a painted edge. This oracle judges each control as painted, at every driven
+ * measure rather than trust. Three shapes on this page override or bypass it:
+ * `.btn-primary` and the ON state of the `role="switch"` control fill with
+ * `--accent` and must therefore carry an `--accent-ink` edge, because a border
+ * the same colour as the fill is no boundary at all; and each cell of the
+ * exhibit strip (`.exhibit-strip-item`) paints only its top and left lines, in
+ * `--strip-line`, with a transparent `border-bottom` as a layout spacer until
+ * the cell is the current one, which the per-side test below is careful not to
+ * count as a painted edge. This oracle judges each control as painted, at every driven
  * state — including the `aria-invalid` recolouring of a malformed hex key,
  * which only the drive reaches.
  *
@@ -499,7 +500,7 @@ export async function auditNonText(page: Page, within = 'body *'): Promise<NonTe
       // delineated by one side only — elsewhere in this fleet that reported
       // 1.12:1 for a selected tab whose entire boundary was a 3px
       // `border-bottom` underline, the ARIA tab pattern's normal delineator.
-      // This lab's tabs happen to paint all four sides today, and its two
+      // This lab's strip cells paint their top and left sides, and its two
       // workbench columns are delineated by a 4px `border-top` alone; the
       // per-side walk is what keeps that an implementation detail rather than
       // a load-bearing assumption.
@@ -507,12 +508,9 @@ export async function auditNonText(page: Page, within = 'body *'): Promise<NonTe
       // A side also has to be OPAQUE ENOUGH TO PAINT. `border: 1px solid
       // transparent` is a layout spacer, not a delineator — it reserves the
       // 1px a coloured state will later occupy so nothing shifts. This page
-      // uses exactly that on `.tab-btn`, whose ACTIVE state fills the border
-      // in with `--accent-ink`; counting the transparent spacer as a border
-      // would make the five unselected tabs — no fill, no painted edge,
-      // identified by their text alone, exactly the case the "is it trying to
-      // draw itself as a control?" test below exists to exclude — report
-      // 1.00:1 apiece.
+      // uses exactly that on the bottom of each `.exhibit-strip-item`, whose
+      // SELECTED state fills the side in with `--accent`; a transparent spacer
+      // is not an edge anyone can see, so it is never counted as one.
       const SIDES = ['top', 'right', 'bottom', 'left'] as const;
       const paintedSides = SIDES.filter((side) => {
         if (parseFloat(cs.getPropertyValue(`border-${side}-width`) || '0') <= 0) return false;

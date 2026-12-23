@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Exhibit 2 — Swap the code, Exhibit 3 — IV replacement, Exhibit 4 — Biased ciphertexts, Exhibit 5 — How little randomness, Exhibit 6 — Nothing to choose, Challenge",
+    "citation": "Mihir Bellare, Kenneth G. Paterson, Phillip Rogaway, “Security of Symmetric Encryption against Mass Surveillance,” Lecture Notes in Computer Science, 2014, pp. 1–19.",
+    "doi": "10.1007/978-3-662-44371-2_1",
+    "catalogId": "EP2014-0438",
+    "checkedUtc": "2026-12-12",
+    "note": "Exhibit 2 — Swap the code: The introduction and security model separate correct decryption from resistance to a replaced encryption implementation. Exhibit 3 — IV replacement: Section 4.1 gives the stateful IV-replacement attack that carries the user key in the first ciphertext. Exhibit 4 — Biased ciphertexts: Section 4.2 gives the biased-ciphertext attack and its one-key-bit-per-ciphertext extraction rule. Exhibit 5 — How little randomness: The coin-budget analysis explains the failure probability measured by this exhibit. Exhibit 6 — Nothing to choose: Section 5 defines unique ciphertexts and gives the stateful nonce-based construction used by the exhibit. Challenge: The IV-replacement attack gives the two encryptors of this game: an honest random IV, or a first IV that is the user key encrypted under the subversion key."
+  },
+  {
+    "label": "Exhibit 1 — Honest encryptor, Challenge",
+    "citation": "National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” FIPS 197-upd1, 2023.",
+    "doi": "10.6028/NIST.FIPS.197-upd1",
+    "catalogId": "CL11485",
+    "checkedUtc": "2026-12-12",
+    "note": "Exhibit 1 — Honest encryptor: The current AES standard defines the real block cipher used throughout the lab; the page identifies the historical example vector separately. Challenge: AES decryption of one block is how the key holder turns the IV back into the user key."
+  },
+  {
+    "label": "Exhibit 1 — Honest encryptor, Challenge",
+    "citation": "M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST SP 800-38A, 2001.",
+    "doi": "10.6028/NIST.SP.800-38A",
+    "catalogId": "CL11473",
+    "checkedUtc": "2026-12-12",
+    "note": "Exhibit 1 — Honest encryptor: Section 6.5 and Appendix B define counter-mode operation and the complete uniqueness requirement for counter blocks. Challenge: Counter-mode decryption is how your program tests a candidate key on the message it knows."
+  },
+  {
+    "label": "Exhibit 6 — Nothing to choose",
+    "citation": "M J Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST SP 800-38D, 2007.",
+    "doi": "10.6028/NIST.SP.800-38D",
+    "catalogId": "CL11469",
+    "checkedUtc": "2026-12-12",
+    "note": "Exhibit 6 — Nothing to choose: The GCM authenticated-encryption definition governs the real AEAD instance and its nonce-uniqueness boundary."
+  },
+  {
+    "label": "Exhibit 6 — Nothing to choose",
+    "citation": "T. Pornin, “Deterministic Usage of the Digital Signature Algorithm (DSA) and Elliptic Curve Digital Signature Algorithm (ECDSA),” RFC 6979, 2013.",
+    "doi": "10.17487/RFC6979",
+    "catalogId": "CL21398",
+    "checkedUtc": "2026-12-12",
+    "note": "Exhibit 6 — Nothing to choose: Deterministic signing is a comparison construction that removes one random choice without making a claim about surveillance resistance."
+  }
+]
