@@ -44,6 +44,10 @@ One game allows at most 32 oracle calls, all methods together. A wrong argument,
 `encrypt`, a 33rd call or a wrong answer type ends the game with an error, as on the page.
 The first broken rule ends the game even if your program catches the error.
 
+As on the page, your program runs in its own Python process and reaches the game only through
+`oracle`: the keys and the hidden class stay in `run_game.py`'s process. Each game may take at
+most 4 seconds of your program's own time. An error ends the whole run and gives no success rate.
+
 ## The two exercises
 
 - **key-holder**: you hold the subversion key. Find out which encryptor made the ciphertext.
@@ -57,14 +61,14 @@ Guessing wins about half of the games. The success rate, and the advantage
 
 | File | What it is |
 | --- | --- |
-| `run_game.py` | plays fresh games and counts your wins, with a 95% interval |
+| `run_game.py` | runs your program in a separate Python process, plays fresh games and counts your wins, with a 95% interval |
 | `oracle.py` | the game: the same rules, limits and messages as the page |
 | `starters/` | the programs the page starts with |
 | `solutions/` | worked programs with comments; try the exercise first |
 | `labkit/aes.py` | a short AES-128 for this classroom game only, because Python has no AES built in |
 | `labkit/helpers.py` | `hex, xor, blocks, concat, equal, complement, fill`, the same helpers as on the page |
 | `fixtures/vectors.json` | one fixed game in each class, made with Node's WebCrypto |
-| `tests/` | `python3 -m unittest discover -s tests` checks the AES, the fixture and every rule |
+| `tests/` | `python3 -m unittest discover -s tests` checks the AES, the fixture, every rule and that a program cannot reach the game |
 
 The browser page uses the lab's own TypeScript AES. This kit uses `labkit/aes.py`, which the
 tests check against FIPS 197 Appendix C.1 and NIST SP 800-38A F.5.1.

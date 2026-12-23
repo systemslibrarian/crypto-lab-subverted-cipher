@@ -173,7 +173,7 @@ npm run test:mutation   # judge them all in an isolated tree (needs a clean tree
 
 The Challenge pins shared component release `2026.12.10.1`, package commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8`, and Pyodide `314.0.8`. Pyodide is self-hosted and loaded only after Run. The panel offers the take-home Python kit as `subverted-cipher-python-kit.zip`.
 
-Against baseline commit `4d4e26b9b9be58e09056ee68ab55ccfba6bbdf9c`, the initial HTML, entry JavaScript, and CSS transfer grows from 82,194 raw / 28,735 gzip bytes to 187,252 raw / 58,892 gzip bytes: +105,058 raw / +30,157 gzip bytes. The separately lazy-loaded shared runtime and self-hosted Pyodide assets are 13,437,830 raw / 6,325,938 gzip bytes and are not requested until the first Run. The downloadable Python kit is 42,941 bytes.
+Against baseline commit `4d4e26b9b9be58e09056ee68ab55ccfba6bbdf9c`, the initial HTML, entry JavaScript, and CSS transfer grows from 82,194 raw / 28,735 gzip bytes to 187,252 raw / 58,892 gzip bytes: +105,058 raw / +30,157 gzip bytes. The separately lazy-loaded shared runtime and self-hosted Pyodide assets are 13,437,830 raw / 6,325,938 gzip bytes and are not requested until the first Run. The downloadable Python kit is 59,399 bytes.
 
 ---
 
@@ -194,7 +194,8 @@ The Challenge tab is a Python workspace (Pyodide, in a sandboxed frame on the pa
   back `K` only in class 1, and only `K` decrypts the ciphertext to the known message. The
   control that skips the IV step, the starters and the outsider's guess: about 50%.
 - **The kit.** The panel's *Download the Python kit* link gives `python/` as a zip:
-  `run_game.py`, the same game in `oracle.py` with its own small AES (`labkit/aes.py`, checked
+  `run_game.py` (it runs the program in a separate Python process, so the program reaches the
+  game only through `oracle`, as on the page), the same game in `oracle.py` with its own small AES (`labkit/aes.py`, checked
   against FIPS 197 and NIST SP 800-38A), starters, worked solutions and tests.
 
 ---
@@ -221,7 +222,7 @@ The Challenge tab is a Python workspace (Pyodide, in a sandboxed frame on the pa
 
 ## Build & Verify
 
-**174 tests pass** — 107 unit tests (Vitest, in `src/**/*.test.ts`), 19 Python-kit tests,
+**179 tests pass** — 107 unit tests (Vitest, in `src/**/*.test.ts`), 24 Python-kit tests,
 30 browser claims tests, a 2-test WCAG gate, and 16 maintenance controls the build runs
 before it compiles anything. The Challenge mutation gate (`npm run test:student-mutations`)
 separately builds and kills 32 deliberate mistakes in the Challenge game, each caught by the

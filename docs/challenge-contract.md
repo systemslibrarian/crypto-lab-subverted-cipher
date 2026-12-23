@@ -19,6 +19,8 @@
 
 At most 32 oracle calls per game, all methods together (far below the shared runner's 1,024). Every call checks, in this order: a failed game rethrows its first error; a scored game refuses; the call limit; the method's own rules. The first broken rule ends the game, even when the program catches the error. The page (`src/asa-challenge.ts`) and the kit (`python/oracle.py`) use the same limits, the same order and the same messages; `src/asa-challenge.test.ts` compares the texts.
 
+On the page, Python runs in a sandboxed frame and reaches the game only through oracle messages. In the kit, `python/run_game.py` does the same with a separate Python process: the program's oracle sends each call as one JSON line, and the game, its keys and its class stay in `run_game.py`'s own process. `python/tests/test_kit.py` runs a program that searches its own process (garbage-collected objects, the call stack, the closures of the oracle's methods) and checks that it finds no game, and that the same search does find a game created in the process that runs it.
+
 ## Chance and predictions
 
 - Without the idea: exactly 1/2. The class is a fair bit drawn with crypto randomness, and without `K~` the IV `E(K~, K)` is a block-cipher output under an unknown key, so both classes look alike.

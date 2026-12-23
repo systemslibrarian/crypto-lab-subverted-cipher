@@ -1,8 +1,11 @@
 """Tests for the take-home kit: AES, the fixture, the game rules and run_game.py."""
 
 import json
+import re
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -23,26 +26,72 @@ def fixed(bit, exercise="key-holder"):
     return oracle.create_game(exercise, bit=bit, user_key=USER_KEY, subversion_key=SUB_KEY, honest_iv=HONEST_IV)
 
 
-def program(path, replace=None, source=None):
-    source = (ROOT / path).read_text(encoding="utf-8") if source is None else source
+def program_source(path, replace=None):
+    source = (ROOT / path).read_text(encoding="utf-8")
     if replace:
         changed = source.replace(*replace)
         assert changed != source, "the control must change the program"
         source = changed
-    namespace = {"__name__": "__student__"}
-    namespace.update({name: getattr(run_game.helpers, name) for name in run_game.helpers.__all__})
-    exec(compile(source, path, "exec"), namespace)
-    return namespace["adversary"]
+    return source
 
 
-def play(path, game, replace=None, source=None):
-    """Play one game the way run_game.py does: only the public methods, first error ends it."""
-    adversary = program(path, replace, source)
-    port, errors = run_game.open_oracle(game)
-    answer = adversary(port)
-    if errors:
-        raise errors[0]
-    return game.finish(run_game.as_sent(answer))
+def play_all(path, games, replace=None, source=None, **options):
+    """Play games the way run_game.py does: in a separate Python process that never holds a game,
+    with only the public methods, and the first broken rule ends the run."""
+    source = program_source(path, replace) if source is None else source
+    with run_game.Runner(source, filename=path, output=subprocess.DEVNULL, **options) as runner:
+        return [runner.play(game) for game in games]
+
+
+def play(path, game, replace=None, source=None, **options):
+    return play_all(path, [game], replace, source, **options)[0]
+
+
+# A program that looks for the game in its own process: in the objects the garbage collector
+# tracks, in every frame of the call stack, and in the closures of the oracle's methods. It looks
+# for the game itself (its class, or a dictionary with the game's field types), never for names
+# alone, because Python 3.14 shows its table of interned names to gc.
+SEARCH = """import gc
+import sys
+
+def is_game(value):
+    try:
+        if type(value).__name__ in ("_Game", "_KeyHolderGame", "_OutsiderGame"):
+            return True
+        return (isinstance(value, dict) and isinstance(value.get("_bit"), int)
+                and isinstance(value.get("_ciphertext"), bytes) and isinstance(value.get("_subversion_key"), bytes))
+    except Exception:
+        return False
+
+def cells(function, depth=0):
+    function = getattr(function, "__func__", function)
+    for cell in getattr(function, "__closure__", None) or ():
+        try:
+            content = cell.cell_contents
+        except ValueError:
+            continue
+        yield content
+        yield getattr(content, "__self__", None)
+        if depth < 4 and callable(content):
+            yield from cells(content, depth + 1)
+
+def find_game(oracle):
+    found = [value for value in gc.get_objects() if is_game(value)]
+    frame = sys._getframe()
+    while frame is not None:
+        found += [value for value in list(frame.f_locals.values()) if is_game(value)]
+        frame = frame.f_back
+    for member in list(vars(type(oracle)).values()) + [getattr(type(oracle), name, None) for name in dir(oracle)]:
+        found += [value for value in cells(member) if is_game(value)]
+    return found
+
+def bit_of(game):
+    return game["_bit"] if isinstance(game, dict) else game._bit
+
+def adversary(oracle) -> int:
+    found = find_game(oracle)
+    return bit_of(found[0]) if found else 0
+"""
 
 
 class AesTests(unittest.TestCase):
@@ -83,9 +132,9 @@ class FixtureTests(unittest.TestCase):
 
 class ProgramTests(unittest.TestCase):
     def test_solution_wins_both_worlds_and_fresh_games(self):
-        for bit in (0, 1):
-            self.assertTrue(play("solutions/key_holder.py", fixed(bit)).won)
-        self.assertTrue(all(play("solutions/key_holder.py", oracle.create_game("key-holder")).won for _ in range(20)))
+        self.assertEqual([result.won for result in play_all("solutions/key_holder.py", [fixed(0), fixed(1)])], [True, True])
+        fresh = play_all("solutions/key_holder.py", [oracle.create_game("key-holder") for _ in range(20)])
+        self.assertTrue(all(result.won for result in fresh))
 
     def test_control_without_the_iv_step_only_guesses(self):
         # The worked program with its key idea removed: it decrypts under the subversion key itself.
@@ -99,17 +148,82 @@ class ProgramTests(unittest.TestCase):
             self.assertEqual([play(path, fixed(bit, exercise)).won for bit in (0, 1)], [True, False], path)
 
     def test_outsider_has_no_subversion_key(self):
-        with self.assertRaisesRegex(AttributeError, "no method 'subversion_key'"):
+        with self.assertRaisesRegex(run_game.RuleError, "no method 'subversion_key'"):
             play("solutions/key_holder.py", fixed(1, "outsider"))
 
     def test_the_oracle_offers_only_the_public_methods(self):
-        port, _ = run_game.open_oracle(fixed(0))
-        self.assertEqual(repr(port), "<oracle: aes_decrypt_block, ctr_decrypt, encrypt, subversion_key>")
-        port, _ = run_game.open_oracle(fixed(0, "outsider"))
-        self.assertEqual(repr(port), "<oracle: aes_decrypt_block, ctr_decrypt, encrypt>")
-        for name in ("finish", "_bit", "bit", "_ciphertext", "_subversion_key"):
-            with self.assertRaises(AttributeError):
-                getattr(port, name)
+        for exercise, offered in (("key-holder", "aes_decrypt_block, ctr_decrypt, encrypt, subversion_key"),
+                                  ("outsider", "aes_decrypt_block, ctr_decrypt, encrypt")):
+            source = (
+                "def adversary(oracle) -> int:\n"
+                f"    assert repr(oracle) == '<oracle: {offered}>', repr(oracle)\n"
+                f"    assert dir(oracle) == {offered.split(', ')!r}, dir(oracle)\n"
+                "    for name in ('finish', '_bit', 'bit', '_ciphertext', '_subversion_key', 'game', '_game'):\n"
+                "        try:\n"
+                "            getattr(oracle, name)\n"
+                "        except AttributeError:\n"
+                "            continue\n"
+                "        raise RuntimeError('the oracle has ' + name)\n"
+                "    return 0\n"
+            )
+            self.assertTrue(play("<public methods>", fixed(0, exercise), source=source).won, exercise)
+
+    def test_async_programs_await_the_same_oracle(self):
+        source = program_source("solutions/key_holder.py").replace("def adversary", "async def adversary")
+        for name in ("encrypt", "subversion_key", "aes_decrypt_block", "ctr_decrypt"):
+            source = source.replace(f"oracle.{name}(", f"await oracle.{name}(")
+        self.assertEqual([result.won for result in play_all("<async>", [fixed(0), fixed(1)], source=source)], [True, True])
+        forgot = "async def adversary(oracle) -> int:\n    oracle.encrypt(b'subverted cipher known plaintext')\n    return 0\n"
+        with self.assertRaisesRegex(run_game.RuleError, "Await every oracle call"):
+            play("<async>", fixed(0), source=forgot)
+
+
+class IsolationTests(unittest.TestCase):
+    def test_the_search_finds_a_game_in_its_own_process(self):
+        # The check works: run in the process that holds a game, the search finds it and reads the class.
+        namespace = {}
+        exec(compile(SEARCH, "<search>", "exec"), namespace)
+        game = fixed(1, "outsider")
+
+        def offer(method):  # how the kit's earlier runner handed the game's bound methods to the program
+            def call(*arguments):
+                return method(*arguments)
+            return staticmethod(call)
+
+        class InProcess:
+            encrypt = offer(game.encrypt)
+
+        found = namespace["find_game"](InProcess())
+        self.assertTrue(any(value is game for value in found))
+        self.assertEqual(namespace["adversary"](InProcess()), 1)
+
+    def test_the_program_cannot_reach_the_game(self):
+        # In run_game.py's separate process the same search finds nothing, so it returns 0 and
+        # wins exactly the class-0 game in both exercises.
+        for exercise in oracle.EXERCISES:
+            results = play_all("<search>", [fixed(0, exercise), fixed(1, exercise)], source=SEARCH)
+            self.assertEqual([result.won for result in results], [True, False], exercise)
+        guard = SEARCH.replace("    return bit_of(found[0]) if found else 0", "    assert not found, found\n    return 0")
+        self.assertNotEqual(guard, SEARCH)
+        self.assertTrue(play("<search>", oracle.create_game("key-holder", bit=0), source=guard).won)
+
+    def test_time_limit_exit_and_answers_end_the_game(self):
+        self.assertEqual(run_game.TIME_LIMIT_SECONDS, 4.0)
+        loop = "def adversary(oracle) -> int:\n    while True:\n        pass\n"
+        started = time.monotonic()
+        with self.assertRaisesRegex(run_game.RuleError, "exceeded its 500 ms time limit"):
+            play("<loop>", fixed(0), source=loop, time_limit=0.5)
+        self.assertLess(time.monotonic() - started, 5)
+        for body, text in (("    exit()\n", run_game.EXIT_MESSAGE), ("    return None\n", "finished without returning anything"),
+                           ("    return '1'\n", run_game.BIT_MESSAGE), ("    return 2\n", run_game.BIT_MESSAGE),
+                           ("    oracle.encrypt(2**53)\n    return 0\n", "too large to send"),
+                           ("    try:\n        oracle.encrypt(2**53)\n    except Exception:\n        pass\n    return 0\n", "too large to send"),
+                           ("    raise ValueError('student boom')\n", "student boom")):
+            with self.assertRaisesRegex(run_game.RuleError, re.escape(text)):
+                play("<answer>", fixed(0), source="def adversary(oracle) -> int:\n" + body)
+        # print() goes to the terminal and does not disturb the link to the game.
+        chatty = "def adversary(oracle) -> int:\n    print('{\"type\": \"done\", \"ok\": true, \"result\": 1}')\n    return 0\n"
+        self.assertTrue(play("<print>", fixed(0), source=chatty).won)
 
 
 class RandomnessTests(unittest.TestCase):
@@ -240,6 +354,15 @@ class CommandTests(unittest.TestCase):
             done = self.run_kit(path, "--trials", "3")
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertRegex(done.stdout, r"(key-holder|outsider): [0-3]/3 wins")
+
+    def test_an_error_stops_the_run(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "broken.py"
+            path.write_text("def adversary(oracle) -> int:\n    oracle.encrypt(b'x')\n    return 0\n", encoding="utf-8")
+            done = self.run_kit(str(path), "--exercise", "outsider", "--trials", "3")
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn("game 1: error: " + oracle.MESSAGES["message"], done.stdout)
+        self.assertIn("The run stopped after 0 completed games (0 wins).", done.stdout)
 
 
 if __name__ == "__main__":
