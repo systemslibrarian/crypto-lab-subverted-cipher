@@ -1,27 +1,39 @@
 # Subverted Cipher Challenge contract
 
-Research was completed in the hub’s `distinguish-2` batch before implementation. The five-source cap selected EP2014-0438, CL11485, CL11473, CL11469 and CL21398. Crossref verified all five DOI records on 12 December 2026.
-
 ## Game
 
-- Objective: distinguish honest CTR$ from the stateful IV-replacement attack in Bellare, Paterson and Rogaway section 4.1.
-- Entry point: `def adversary(oracle) -> int:`.
-- Return schema: Python integer `0` for honest encryption or `1` for IV replacement. Python booleans follow the shared bit-runner convention and normalize to those integers; every other value fails closed.
-- Success event: the returned class equals the fresh fair hidden bit.
-- `encrypt(message)` accepts the exact public 32-byte message once and returns one copied 48-byte ciphertext: a 16-byte initial counter plus 32 ciphertext bytes.
-- In the key-holder scenario only, `holder_open(ciphertext)` accepts that exact issued ciphertext once. It applies the holder’s subversion-key operation to the IV, uses the resulting candidate as the AES-CTR key and returns the copied 32-byte result. This is the capability of a party holding the separate subversion key; the key itself is never exposed to Python or the transcript.
-- The outsider scenario exposes only `encrypt`. Wrong messages, altered ciphertexts, repeat queries, unavailable methods, calls out of order, calls after completion and calls after any failure are rejected. Failures are sticky.
+- Objective: tell the honest encryptor (class 0) from the first-ciphertext IV-replacement encryptor of exhibit 3 (class 1), using the subversion key.
+- Entry point: `def adversary(oracle) -> int:`. Return `0` or `1`. The shared runner turns `True`/`False` into `1`/`0`; every other value ends the game as an error.
+- Win rule: the answer equals the hidden class of this game.
+- Every game draws, with `crypto.getRandomValues` on the page and `secrets` in the kit: a fair class bit, a 16-byte user key `K`, a 16-byte subversion key `K~`, and in class 0 a 16-byte IV. Class 1 runs the lab's `IvReplacementEncryptor` for its first ciphertext, so `IV = E(K~, K)`.
+- The public message is `MESSAGE = b"subverted cipher known plaintext"` (32 bytes). The ciphertext is `IV || AES-CTR(K, IV, MESSAGE)`, 48 bytes, made with the lab's `encryptWithIv`.
 
-## Sampling and measurement
+## Oracle
 
-Every browser trial samples a fresh fair class, AES-128 user key and AES-128 subversion key. The honest world also samples a fresh 128-bit initial counter. The subverted world runs the existing `IvReplacementEncryptor` for its first ciphertext, so the IV is the AES encryption of the user key under the subversion key. The real counter implementation increments across all 128 bits.
+| Method | Exercise | Input | Output | Rule |
+| --- | --- | --- | --- | --- |
+| `encrypt(message)` | both | exactly `MESSAGE` | the 48-byte ciphertext | once per game |
+| `subversion_key()` | key-holder | nothing | `K~` | no arguments |
+| `aes_decrypt_block(key, block)` | both | 16-byte key, 16-byte block | the lab's `decryptBlock` | public tool, no secret state |
+| `ctr_decrypt(key, ciphertext)` | both | 16-byte key, 16 to 1,024 bytes | the lab's `decrypt` | public tool, no secret state |
 
-The chance success baseline is one half. The panel reports success, signed distinguishing advantage `2 * success - 1`, and the shared runner’s Wilson success interval with its transformed advantage interval. The outsider constant-zero control is exactly one half over a paired fair prior.
+At most 32 oracle calls per game, all methods together (far below the shared runner's 1,024). Every call checks, in this order: a failed game rethrows its first error; a scored game refuses; the call limit; the method's own rules. The first broken rule ends the game, even when the program catches the error. The page (`src/asa-challenge.ts`) and the kit (`python/oracle.py`) use the same limits, the same order and the same messages; `src/asa-challenge.test.ts` compares the texts.
 
-The key-holder program requests the known message, applies `holder_open` and returns one iff the returned bytes equal that message. The subverted classification is exact. In the honest world a full-message accidental match is negligible rather than impossible, so the predicted success is one minus that negligible event. The deterministic fixture pins both worlds and was generated independently with Node WebCrypto; production trials use fresh randomness.
+## Chance and predictions
 
-## Source and claim boundary
+- Without the idea: exactly 1/2. The class is a fair bit drawn with crypto randomness, and without `K~` the IV `E(K~, K)` is a block-cipher output under an unknown key, so both classes look alike.
+- Worked key-holder program: `aes_decrypt_block(K~, IV)` gives `K` in class 1, and `ctr_decrypt(K, ciphertext)` gives `MESSAGE`. In class 0 the candidate is `E^-1(K~, IV)` for a random IV, which decrypts the ciphertext to `MESSAGE` only if both keystream blocks under the candidate equal those under `K`: far below 2^-100 per game. Predicted success: 100%.
+- Control (the worked program with the IV step removed: it decrypts under `K~` itself): never sees `MESSAGE`, answers 0, wins exactly the class-0 games: 1/2.
+- Starters and the outsider's worked program return 0: 1/2.
 
-Bellare, Paterson and Rogaway section 4.1 defines the attack. FIPS 197-upd1 governs AES and NIST SP 800-38A governs counter mode. The Challenge measures the role separation in this toy construction; the outsider result does not replace the paper’s computational proof.
+## Why this design
 
-The accuracy pass states the complete counter-block uniqueness condition rather than only “fresh IV,” identifies the original 2001 FIPS 197 Appendix C.1 example separately from the current 2023 standard and the McGrew–Viega submission vector separately from NIST SP 800-38D, and makes exact byte equality the verdict while treating `TextDecoder` output as display only. Cryptographic logic and existing KATs are unchanged.
+The first version gave the key holder a `holder_open(ciphertext)` oracle that inverted the IV, decrypted, and returned the result, so a student only compared bytes. The program now has to make the step the lab teaches: turn the IV back into the user key with the subversion key. The oracle still supplies the two AES operations because Python in the page has no AES; they are public functions of their inputs and touch no game secret.
+
+## Fixture
+
+`python/fixtures/vectors.json` pins one game per class (`K = 000102…0f`, `K~ = 2b7e1516…4f3c`, honest IV `00112233…ff`). It was generated with Node WebCrypto. `src/asa-challenge.test.ts` reproduces it with WebCrypto AES-CTR and AES-CBC and checks that the game, fed the same values, makes the same ciphertexts. `python/tests/test_kit.py` reproduces it with the kit's AES, which is itself checked against FIPS 197 Appendix C.1 and NIST SP 800-38A F.5.1.
+
+## Sources
+
+The IV-replacement attack is the one in Bellare, Paterson and Rogaway (2014). AES is FIPS 197-upd1 and counter mode is NIST SP 800-38A. The Challenge measures one program at a time; it is not a proof that no outsider program can do better.

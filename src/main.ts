@@ -45,10 +45,20 @@ function selectTab(key: PanelKey): void {
   ensureRendered(key);
 }
 
+const challengeHashes = new Set(['#challenge', '#student-adversary', '#attack-challenge']);
+
+/** A tab the reader opens: the Challenge tab puts #challenge in the address, any other tab takes it out again. */
+function openTabByHand(key: PanelKey): void {
+  selectTab(key);
+  const onChallenge = challengeHashes.has(location.hash) || location.hash.startsWith('#share=');
+  if (key === 'challenge' && !onChallenge) history.replaceState(null, '', '#challenge');
+  else if (key !== 'challenge' && onChallenge) history.replaceState(null, '', location.pathname + location.search);
+}
+
 function wireTabs(): void {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => selectTab(tab.dataset.panel as PanelKey));
+    tab.addEventListener('click', () => openTabByHand(tab.dataset.panel as PanelKey));
     // Roving-tabindex arrow-key navigation across the tablist (WAI-ARIA pattern).
     tab.addEventListener('keydown', (e) => {
       let next = -1;
@@ -59,7 +69,7 @@ function wireTabs(): void {
       if (next >= 0) {
         e.preventDefault();
         tabs[next]!.focus();
-        selectTab(tabs[next]!.dataset.panel as PanelKey);
+        openTabByHand(tabs[next]!.dataset.panel as PanelKey);
       }
     });
   });
@@ -71,7 +81,6 @@ selectTab('honest');
 const reading = document.getElementById('lecture-reading');
 if (reading) reading.innerHTML = readingSectionMarkup();
 
-const challengeHashes = new Set(['#challenge', '#student-adversary', '#attack-challenge']);
 function activateChallengeHash(): void {
   const shared = location.hash.startsWith('#share=');
   if (!shared && !challengeHashes.has(location.hash)) return;

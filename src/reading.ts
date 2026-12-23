@@ -45,9 +45,9 @@ export const READING_DATA = {
       { paper: 'rfc6979', why: 'Deterministic signing is a comparison construction that removes one random choice without making a claim about surveillance resistance.' },
     ],
     challenge: [
-      { paper: 'asa', why: 'The IV-replacement section supplies the two worlds: an honest random IV or a first IV equal to the encrypted user key.' },
-      { paper: 'ctr', why: 'Counter-mode decryption supplies the known-plaintext check used by the key-holder distinguisher.' },
-      { paper: 'aes', why: 'AES defines the block operation that the holder inverts to obtain its candidate user key.' },
+      { paper: 'asa', why: 'The IV-replacement attack gives the two encryptors of this game: an honest random IV, or a first IV that is the user key encrypted under the subversion key.' },
+      { paper: 'ctr', why: 'Counter-mode decryption is how your program tests a candidate key on the message it knows.' },
+      { paper: 'aes', why: 'AES decryption of one block is how the key holder turns the IV back into the user key.' },
     ],
   },
   labels: {

@@ -3,7 +3,7 @@
 Algorithm-substitution attacks on AES counter mode, in the browser: an encryptor that
 decrypts correctly and can pass the checks in this exhibit while handing its key to whoever
 holds the subversion key, by IV replacement in one ciphertext and by biased ciphertexts at
-one key bit each, then a deterministic unique-ciphertext scheme with no room to hide a bit. The Challenge lets students write Python to distinguish honest CTR$ from first-ciphertext IV replacement.
+one key bit each, then a deterministic unique-ciphertext scheme with no room to hide a bit. In the Challenge, students write Python that uses the subversion key to tell an honest encryptor from IV replacement.
 
 **Live demo:** <https://systemslibrarian.github.io/crypto-lab-subverted-cipher/>
 
@@ -16,7 +16,7 @@ Kenneth G. Paterson and Phillip Rogaway, *Security of Symmetric Encryption again
 Surveillance* (CRYPTO 2014; IACR ePrint [2014/438](https://eprint.iacr.org/2014/438)), and
 of the defence the same paper proves works.
 
-The Python Challenge measures the same IV-replacement game in two roles: the subversion-key holder can open the first ciphertext under a candidate recovered key, while the outsider control receives no holder operation and stays at the fair-prior baseline.
+The Python Challenge plays the IV-replacement attack in two roles. With the subversion key, a student program turns the IV back into the user key and checks it on a known message; without it, the same tools give no better than a guess.
 
 **The setting.** The user's encryption code has been replaced. The replacement has to
 produce ciphertexts the honest decryptor decrypts correctly, and it has to be
@@ -91,9 +91,10 @@ anything.
    rejected; a receiver whose counter is out of step rejects; and the biased-ciphertext
    subverter, handed this scheme, reports that it has no coins to choose and emits exactly
    the honest ciphertext.
-7. **Challenge.** Write `def adversary(oracle) -> int:` in Python. In the key-holder scenario,
-   classify one genuine chosen-message ciphertext using the separate holder operation; then
-   compare it with the outsider control, which has no holder capability.
+7. **Challenge.** Write `def adversary(oracle) -> int:` in Python and say which encryptor
+   made one ciphertext: the honest one (0) or IV replacement (1). The key holder gets the
+   subversion key; the outsider gets the same AES tools without it. See
+   [Challenge: tell the encryptors apart](#challenge-tell-the-encryptors-apart).
 
 **Not in scope**, and said so on the page: public-key (asymmetric) subversion keys (the
 paper's appendix B); the stateless variant from the later work of Bellare, Jaeger and Kane;
@@ -165,14 +166,36 @@ npm run dev        # http://localhost:5173/crypto-lab-subverted-cipher/
 npm test           # unit, native Python-kit, and Challenge mutation gates
 npm run build      # maintenance controls, typecheck, production build
 npm run test:a11y  # builds, serves, then the axe WCAG gate and the claims suite
-npm run test:python # fixture-backed native Python-kit checks
+npm run test:python # the take-home Python kit's own tests
 npm run mutate list     # the recorded mutations and what owns each
 npm run test:mutation   # judge them all in an isolated tree (needs a clean tree)
 ```
 
-The Challenge pins shared component release `2026.12.10.1`, package commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8`, and Pyodide `314.0.8`. Pyodide is self-hosted and loaded only after Run. The panel downloads the fixture-backed native kit as `subverted-cipher-python-kit.zip`.
+The Challenge pins shared component release `2026.12.10.1`, package commit `b70969fc88ded0ca8c983a9d1874f720072fbbd8`, and Pyodide `314.0.8`. Pyodide is self-hosted and loaded only after Run. The panel offers the take-home Python kit as `subverted-cipher-python-kit.zip`.
 
-Against baseline commit `4d4e26b9b9be58e09056ee68ab55ccfba6bbdf9c`, the initial HTML, entry JavaScript, and CSS transfer grows from 82,194 raw / 28,735 gzip bytes to 183,811 raw / 58,078 gzip bytes: +101,617 raw / +29,343 gzip bytes. The separately lazy-loaded shared runtime and self-hosted Pyodide assets are 13,437,830 raw / 6,325,938 gzip bytes and are not requested until the first Run. The downloadable Python kit is 12,909 bytes.
+Against baseline commit `4d4e26b9b9be58e09056ee68ab55ccfba6bbdf9c`, the initial HTML, entry JavaScript, and CSS transfer grows from 82,194 raw / 28,735 gzip bytes to 187,252 raw / 58,892 gzip bytes: +105,058 raw / +30,157 gzip bytes. The separately lazy-loaded shared runtime and self-hosted Pyodide assets are 13,437,830 raw / 6,325,938 gzip bytes and are not requested until the first Run. The downloadable Python kit is 42,941 bytes.
+
+---
+
+## Challenge: tell the encryptors apart
+
+The Challenge tab is a Python workspace (Pyodide, in a sandboxed frame on the page).
+
+- **What your program receives.** Each game picks class 0 or 1 with equal chance and draws a
+  new user key and a new subversion key with `crypto.getRandomValues`. It encrypts the public
+  32-byte message `subverted cipher known plaintext` once, with the honest encryptor (class 0:
+  a new random IV) or with the IV-replacement encryptor of exhibit 3 (class 1: the IV is
+  `E(K~, K)`). The oracle offers `encrypt(MESSAGE)` (once, 48 bytes back),
+  `aes_decrypt_block(key, block)`, `ctr_decrypt(key, ciphertext)` and, in the key-holder
+  exercise only, `subversion_key()`. At most 32 oracle calls per game.
+- **What it returns.** `def adversary(oracle) -> int:` returns 0 or 1; a game is won when the
+  answer is the class it used.
+- **Predicted results.** Key holder: success 100%, because `aes_decrypt_block(K~, IV)` gives
+  back `K` only in class 1, and only `K` decrypts the ciphertext to the known message. The
+  control that skips the IV step, the starters and the outsider's guess: about 50%.
+- **The kit.** The panel's *Download the Python kit* link gives `python/` as a zip:
+  `run_game.py`, the same game in `oracle.py` with its own small AES (`labkit/aes.py`, checked
+  against FIPS 197 and NIST SP 800-38A), starters, worked solutions and tests.
 
 ---
 
@@ -198,11 +221,11 @@ Against baseline commit `4d4e26b9b9be58e09056ee68ab55ccfba6bbdf9c`, the initial 
 
 ## Build & Verify
 
-**146 tests pass** — 96 unit tests (Vitest, in `src/**/*.test.ts`), 4 native Python-kit
-tests, 28 browser claims tests, a 2-test WCAG gate, and 16 maintenance controls the build
-runs before it compiles anything. The Tier A Challenge mutation gate separately builds and
-kills 20 source-condition inversions with named owning tests; the pre-existing exhibit ledger
-retains its 10 cryptographic verdict mutations.
+**174 tests pass** — 107 unit tests (Vitest, in `src/**/*.test.ts`), 19 Python-kit tests,
+30 browser claims tests, a 2-test WCAG gate, and 16 maintenance controls the build runs
+before it compiles anything. The Challenge mutation gate (`npm run test:student-mutations`)
+separately builds and kills 32 deliberate mistakes in the Challenge game, each caught by the
+unit test named for it; the exhibit ledger keeps its 10 cryptographic verdict mutations.
 
 Known-answer tests, each checked against its document:
 
